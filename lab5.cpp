@@ -4,11 +4,11 @@
 
 
 // 1
-float sum(float a, float b){return a + b;}
-float sub(float a, float b){return a - b;}
-float mul(float a, float b){return a * b;}
-float division(float a, float b){return a / b;} // статический анализатор жалуется на название `div`
-float degree(float a, float b){return pow(a, b);}
+double sum(double a, double b){return a + b;}
+double sub(double a, double b){return a - b;}
+double mul(double a, double b){return a * b;}
+double division(double a, double b){return a / b;} // статический анализатор жалуется на название `div`
+double degree(double a, double b){return pow(a, b);}
 
 
 
@@ -49,7 +49,7 @@ int main()
     */
 
 
-    float num1, num2, result = 0;
+    double num1, num2, result = 0;
     char operation; // `temp_num1/2` используется для проверки на `ANS`
     char text[100], temp_num2[100], temp_num1[100];
 
@@ -67,7 +67,7 @@ int main()
         if (temp_num1[0] == 'A' && temp_num1[1] == 'N' && temp_num1[2] == 'S' && temp_num1[3] == '\0') {
             num1 = result;
         } else {
-            if (sscanf(temp_num1, "%f", &num1) != 1) {
+            if (sscanf(temp_num1, "%lf", &num1) != 1) {
                 printf("incorrect input, please try again\n");
                 scanf(" %99[^\n]", text);
                 continue;
@@ -78,30 +78,31 @@ int main()
         if (temp_num2[0] == 'A' && temp_num2[1] == 'N' && temp_num2[2] == 'S' && temp_num2[3] == '\0') {
             num2 = result;
         } else {
-            if (sscanf(temp_num2, "%f", &num2) != 1) {
+            if (sscanf(temp_num2, "%lf", &num2) != 1) {
                 printf("incorrect input, please try again\n");
                 scanf(" %99[^\n]", text);
                 continue;
             } 
         }
 
-        printf("text: %s, temp_num1: %s, num1: %f, operation: %c, text_num2: %s, num2: %f \n", text, temp_num1, num1, operation, temp_num2, num2);
-
 
         if (operation == '+'){
             result = sum(num1, num2);
-            printf("result: %f \n", result);
+            printf("result: %lf \n", result);
         } else if (operation == '-'){
             result = sub(num1, num2);
-            printf("result: %f \n", result);
+            printf("result: %lf \n", result);
         } else if (operation == '*'){
             result = mul(num1, num2);
-            printf("result: %f \n", result);
+            printf("result: %lf \n", result);
         } else if (operation == '/'){
             result = division(num1, num2);
-            printf("result: %f \n", result);
+            printf("result: %lf \n", result);
+        } else if (operation == '^') {
+            result = degree(num1, num2);
+            printf("result: %f\n", result);
         } else {
-            printf("incorrect input, please try again");
+            printf("incorrect input, please try again\n");
         }
 
 
@@ -251,7 +252,7 @@ int main()
     print_struct(&static_book);
     print_struct(ptr_dynamic_book);
 
-
+    delete ptr_dynamic_book;
 
     return 0;
 }
