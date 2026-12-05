@@ -1,22 +1,10 @@
-/*
-check-list
-1. TODO:
-2. done
-3. done
-4. done
-5. done
-6. TODO:
-
-
-*/
-
-
 #include <stdio.h>
 #include <stdlib.h>
+#include "minunit.h"
 
 
 
-
+// __________________________________________________________________________________________________________________________________________________________________________________________
 
 // Задание 1 (творческое). exchange
 // Напишите функцию exchange(void *i, void *j, size_t size), которая меняет значения двух ячеек местами.
@@ -25,10 +13,78 @@ check-list
 // При желании: используйте фреймворк наподобие MinUnit https://github.com/siu/minunit
 
 void exchange(void *i, void*j, size_t size){
+    // приводим void* к указателю на переменную размером в 1 байт (т.е. адрес остается тем же, меняются правила чтения переменной)
+    unsigned char *ptr1 = (unsigned char *)i;
+    unsigned char *ptr2 = (unsigned char *)j;
 
+    // меняем местами каждый байт
+    for (size_t k = 0; k < size; k++) {
+        unsigned char temp = ptr1[k];
+        ptr1[k] = ptr2[k];
+        ptr2[k] = temp;
+    }
 }
 
 
+// 1. обмен целых чисел
+MU_TEST(test_exchange_int) {
+    int a = 42, b = -100;
+    exchange(&a, &b, sizeof(int));
+    mu_assert_int_eq(-100, a);
+    mu_assert_int_eq(42, b);
+}
+
+// 2. обмен вещественных чисел
+MU_TEST(test_exchange_double) {
+    double d1 = 3.1415, d2 = 2.7182;
+    exchange(&d1, &d2, sizeof(double));
+    mu_assert_double_eq(2.7182, d1);
+    mu_assert_double_eq(3.1415, d2);
+}
+
+// 3. обмен строк целиком
+MU_TEST(test_exchange_strings) {
+    char s1[10] = "Hello";
+    char s2[10] = "World";
+    exchange(s1, s2, sizeof(s1));
+    mu_assert_string_eq("World", s1);
+    mu_assert_string_eq("Hello", s2);
+}
+
+
+// 4. частичный обмен байтов (первые 2 элемента массива)
+MU_TEST(test_exchange_partial_array) {
+    int arr1[4] = {1, 2, 3, 4};
+    int arr2[4] = {10, 20, 30, 40};
+    exchange(arr1, arr2, 2 * sizeof(int));
+
+    mu_assert_int_eq(10, arr1[0]);
+    mu_assert_int_eq(20, arr1[1]);
+    mu_assert_int_eq(3, arr1[2]); // не должно поменяться, т.к. в `exchange` передаем size, равный 2-м интам
+
+    mu_assert_int_eq(1, arr2[0]);
+    mu_assert_int_eq(2, arr2[1]);
+    mu_assert_int_eq(30, arr2[2]); // аналогично с комментарием выше
+}
+
+// 5. граничные случаи (size == 0 и обмен переменной самой с собой)
+MU_TEST(test_exchange_edge_cases) {
+    int x = 10, y = 20;
+    exchange(&x, &y, 0);
+    mu_assert_int_eq(10, x);
+    mu_assert_int_eq(20, y);
+
+    exchange(&x, &x, sizeof(int));
+    mu_assert_int_eq(10, x);
+}
+
+MU_TEST_SUITE(exchange_suite) {
+    MU_RUN_TEST(test_exchange_int);
+    MU_RUN_TEST(test_exchange_double);
+    MU_RUN_TEST(test_exchange_strings);
+    MU_RUN_TEST(test_exchange_partial_array);
+    MU_RUN_TEST(test_exchange_edge_cases);
+}
 
 
 
@@ -167,13 +223,17 @@ void print_array(int *arr, int size){
 // Задание 5. Рекурсивные функции.
 // 5a. Напишите рекурсивную функцию вычисления суммы первых N натуральных чисел
 int triangle_num(int num){
-    if (num == 1){
+    if (num <= 1){
         return num;
     }
     return num + triangle_num(num - 1);
 }
 // 5б. Напишите рекурсивную функцию для вычисления N-го числа Фибоначчи
 int fibonacci_num(int n){
+    if (n <= 0){
+        return 0;
+    }
+
     if (n == 1 || n == 2){
         return 1;
     }
@@ -186,30 +246,112 @@ int fibonacci_num(int n){
 
 
 
+
+
+// __________________________________________________________________________________________________________________________________________________________________________________________
+
+    // Задание 6. Возвращение адреса.
+    // Напишите функцию, которая находит минимальное значение в массиве,
+    // таким образом, чтобы ее вызов можно было использовать слева от знака
+    // равенства: *myMin(параметры) = 0;
+    // подсказка: функция должна возвращать указатель
+
+
+int* myMin(int *arr, int size){
+    int* result = arr;
+    int min_num = *arr;
+
+    for (int i=1; i < size; i++){
+        if (arr[i] < min_num){
+            min_num = arr[i];
+            result = &arr[i];
+        }
+    }    
+
+    return result;
+}
+
+
+
+
+
+
+
+
 int main()
 {
+    // 1
+    MU_RUN_SUITE(exchange_suite);
+    MU_REPORT();
+
+    // раскомментировать для прогона тестов minunit
+    // return MU_EXIT_CODE;
+
+
+
+    // 2.1
+    int n2 = 2, m2 = 3; // [[x, x, x], [x, x, x]]
+    int (*arr2)[m2] = malloc(n2 * sizeof(*arr2));
+
+    for (int i=0; i<n2; i++){
+        for (int j=0; j<m2; j++){
+            arr2[i][j] = i+j;
+        }
+    }
+    printf("%d", find_min_num1(&arr2[0][0], n2, m2));
+
+
+    // 2.2
+    // аналогично [[x, x, x], [x, x, x]]
+    int** arr22 = malloc(n2 * sizeof(*arr22));
+
+    for (int i = 0; i < n2; i++){
+        arr22[i] = malloc(m2 * sizeof(*arr22[i]));
+
+        for (int j = 0; j < m2; j++){
+            arr22[i][j] = i + j;
+        }
+    }
+    printf("%d", find_min_num2(arr22, n2, m2));
+    
+
+
+    // 3
+    char str1[] = "abc";
+    char str2[] = "cde";
+    printf("%d", myStrCmp(str1, str2));
+
+
+
     // 4
     printf("\n\n\ntask 4\n");
 
-    int n = 5;
-    int *arr = malloc(n * sizeof(int));
-    for (int i=0; i < n; i++){
-        arr[i] = i;
+    int n4 = 5;
+    int *arr4 = malloc(n4 * sizeof(int));
+    for (int i=0; i < n4; i++){
+        arr4[i] = i;
     }
 
     printf("default arr: ");
-    print_array(arr, n);
+    print_array(arr4, n4);
     printf("\n");
 
     printf("lets add 2 in arr\nnew arr: ");
-    arr = add_new_element(arr, n, 2);
-    print_array(arr, n);
+    arr4 = add_new_element(arr4, n4, 2);
+    print_array(arr4, n4);
     printf("\n");
 
 
     printf("lets add 777 in arr\nnew arr: ");
-    arr = add_new_element(arr, n, 777);
-    print_array(arr, n+1);
+    int *new_arr = add_new_element(arr4, n4, 777);
+
+    // предотвращение утечки памяти
+    if (new_arr != arr4) {
+        free(arr4);
+        arr4 = new_arr;
+        n4++;
+    }
+
     printf("\n");
 
 
@@ -229,11 +371,30 @@ int main()
 
     
 
-    // Задание 6. Возвращение адреса.
-    // Напишите функцию, которая находит минимальное значение в массиве,
-    // таким образом, чтобы ее вызов можно было использовать слева от знака
-    // равенства: *myMin(параметры) = 0;
-    // подсказка: функция должна возвращать указатель
+    // 6
+    int n6 = 5;
+    int arr6[5] = {1, 2, 3, 4, 5};
+    *myMin(arr6, n6) = 0;
+
+
+
+
+
+    // освобождение памяти
+    free(arr2);
+    for (int i = 0; i < n2; i++){
+        free(arr22[i]);
+    }
+    free(arr22);
+    free(arr4);
 
     return 0;
 }
+
+
+
+
+
+
+
+
