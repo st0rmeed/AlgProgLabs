@@ -1,6 +1,7 @@
 #include <math.h>
 #include "book.h"
 #include <stdio.h>
+#include <string.h>
 
 
 // 1
@@ -13,9 +14,101 @@ double degree(double a, double b){return pow(a, b);}
 
 
 
+// __________________________________________________________________________________________________________________________________________________________________________________________
+
+// 2, пузырьком
+void sort(void* arr, int arr_length, int size_element, char (*cmp_func)(const void*, const void*)) {
+    char* base = (char*)arr; // двигаемся по байтам
+    void* temp = malloc(size_element); 
+    if (!temp) return;
+
+    for (int i = 0; i < arr_length - 1; i++) {
+        for (int j = 0; j < arr_length - i - 1; j++) {
+            // Вычисляем адреса j-го и (j+1)-го элементов
+            void* elem1 = base + j * size_element;
+            void* elem2 = base + (j + 1) * size_element;
+
+            // Если первый элемент больше второго (> 0), меняем их местами
+            if (cmp_func(elem1, elem2) > 0) {
+                memcpy(temp, elem1, size_element);
+                memcpy(elem1, elem2, size_element);
+                memcpy(elem2, temp, size_element);
+            }
+        }
+    }
+
+    free(temp);
+}
+
+
+// 2а
+char cmpInt(const void* a, const void* b) {
+    int num1 = *(const int*)a;
+    int num2 = *(const int*)b;
+    if (num1 < num2) return -1;
+    if (num1 > num2) return 1;
+    return 0;
+}
+
+// 2б
+char cmpDouble(const void* a, const void* b) {
+    double num1 = *(const double*)a;
+    double num2 = *(const double*)b;
+    if (num1 < num2) return -1;
+    if (num1 > num2) return 1;
+    return 0;
+}
+
+// 2в
+char cmpStr(const void* a, const void* b) {
+    // Элемент массива — это char*, значит указатель на элемент — const char**
+    const char* str1 = *(const char**)a;
+    const char* str2 = *(const char**)b;
+    int res = strcmp(str1, str2);
+    if (res < 0) return -1;
+    if (res > 0) return 1;
+    return 0;
+}
+
+
+
+
+
+
+
+// __________________________________________________________________________________________________________________________________________________________________________________________
+
+
+
+
+
+
+
+// 3
+int calcNumber(int a){return a * 10;}
+int calcAnotherNumber(int a){return a * 100;}
+int calcOtherNumber(int a){return a * 1000;}
+
+
+
+
+
+
+// __________________________________________________________________________________________________________________________________________________________________________________________
+
+
+
+
+
+
+
+// 4
+
 void print_struct(Book* book){
     printf("author: %s\n  title: %s\n  price: %d\n  year: %d\n  type: %s\n\n\n", book -> author, book -> title, book -> price, book -> year, book -> type);
 }
+
+
 
 
 
@@ -120,6 +213,7 @@ int main()
 
 
 
+// __________________________________________________________________________________________________________________________________________________________________________________________
 
 
 
@@ -142,6 +236,7 @@ int main()
     // =0 - равны
     // >0 - первый элемент больше, чем второй
 
+
     // Пример использования:
     /*
     {
@@ -159,6 +254,23 @@ int main()
     // для сортировки массива указателей на строки.
     //  char* arStr[] = {"QQQ", "SDF", "ABC"...};
 
+
+
+
+
+
+
+
+// __________________________________________________________________________________________________________________________________________________________________________________________
+
+
+
+
+
+
+
+
+
     // --- Задание 3. Массивы указателей на функцию ---
     // Напишите несколько функций вида
     // int calcNumber(int);
@@ -168,9 +280,21 @@ int main()
     // Объявите и проинициализируйте массив указателей на функции.
     // Вызовите различные функции из массива
 
+    // реализованы простенькие функции, которые умножают число на 10, 100 и 1000 соответственно
+    int (*arr_func[])(int) = {calcNumber, calcAnotherNumber, calcOtherNumber};
+    printf("arr_func[0]: %d\n", arr_func[0](7));
+    printf("arr_func[1]: %d\n", arr_func[1](7));
+    printf("arr_func[2]: %d\n\n\n", arr_func[2](7));
+
+
+    
 
 
 
+
+
+
+// __________________________________________________________________________________________________________________________________________________________________________________________
 
 
 
