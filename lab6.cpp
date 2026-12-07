@@ -70,13 +70,17 @@ int main()
 
 
         if (input == '1'){
-            for (int i=0; i < library_size; i++){
-                printf("Книга: %s\n     автор: %s\n     год издания: %d\n     стоимость: %d\n     жанр: %s\n", library_ptr[i] -> title, library_ptr[i] -> author, library_ptr[i] -> year, library_ptr[i] -> price, library_ptr[i] -> type);
+            if (library_size == 0){
+                printf("Ваша картотека еще пуста :(");
+            } else {
+                for (int i=0; i < library_size; i++){
+                    printf("Книга №%d: %s\n     автор: %s\n     год издания: %d\n     стоимость: %d\n     жанр: %s\n", i+1, library_ptr[i] -> title, library_ptr[i] -> author, library_ptr[i] -> year, library_ptr[i] -> price, library_ptr[i] -> type);
 
-                if (i + 1 != library_size){
-                    printf("\n-----------------------------------------------------------------------------------------------------------------\n");
+                    if (i + 1 != library_size){
+                        printf("\n-----------------------------------------------------------------------------------------------------------------\n");
+                    }
+                    
                 }
-                
             }
 
 
@@ -194,11 +198,141 @@ int main()
 
 
         } else if (input == '4'){
-            // редактирование полей
+            Book* book_to_edit;
+            char question;
+            char author[100], title[100];
+
+            printf("Для выполнения данных операций, необходимо знать некоторую информацию о книге\n");
+            printf("    автор: ");
+            scanf(" %99[^\n]", author);
+            printf("    название: ");
+            scanf(" %99[^\n]", title);
+
+            // ищем нужную книигу
+            bool book_found = false;
+            // проверяем каждую книгу
+            for (int i=0; i < library_size; i++){
+
+                // сравниваем автора
+                bool author_equal=true, title_equal=true; 
+                int j = 0;
+
+                while(true)
+                {                
+                    if ((library_ptr[i] -> author)[j] != author[j]){
+                        author_equal = false;
+                        break;
+                    } else if (author[j] == '\0'){
+                        break;
+                    }    
+                    j++;
+                }
+
+                // сравниваем название
+                j = 0;
+                while(true)
+                {                
+                    if ((library_ptr[i] -> title)[j] != title[j]){
+                        title_equal = false;
+                        break;
+                    } else if (title[j] == '\0'){
+                        break;
+                    }    
+                    j++;
+                }
+
+                if (author_equal and title_equal){
+                    book_to_edit = library_ptr[i];
+                    book_found = true;
+                    break;
+                }
+            }
+
+            if (book_found){
+                printf("Вы желаете изменить цену книги? (y/n): ");
+                scanf(" %c", &question);
+                
+                if (question == 'y'){
+                    int new_price;
+                    printf("Введите новую желаемую цену: ");
+                    scanf("%d", &new_price);
+                    book_to_edit -> price = new_price;
+                    printf("Изменения сохранены\n");
+                }
+
+                printf("Вы желаете отредактировать категорию книги? (y/n): ");
+                scanf(" %c", &question);
+                
+                if (question == 'y'){
+                    char new_type[100];
+                    printf("Введите новый новую категорию: ");
+                    scanf(" %99[^\n]", new_type);
+                    
+                    int i=0;
+                    while (new_type[i] != '\0')
+                    {
+                        (book_to_edit -> type)[i] = new_type[i];
+                        i++;
+                    }
+                    (book_to_edit -> type)[i] = '\0';
+                    
+
+                    printf("Изменения сохранены\n");
+                }
+            } else {
+                printf("Введенная книга не найдена\n");
+            }
+            
+            
+            
+
+
+
+
+
         } else if (input == '5'){
-            // запись содержимого файл
+            FILE* f = fopen("data.txt", "w");
+            for (int i=0; i < library_size; i++){
+                fprintf(f, "%s\n     %s\n     %d\n     %d\n     %s\n\n", library_ptr[i]->title, library_ptr[i]->author, library_ptr[i]->year, library_ptr[i]->price, library_ptr[i]->type);
+            }
+            fclose(f);
+
+
+
+
         } else if (input == '6'){
-            // чтение содержимого из файла
+            char filename[100];
+            printf("Введите название файла: ");
+            scanf("%s", filename);
+            FILE* f = fopen(filename, "r");
+
+            while (true)
+            {
+                Book* new_book = new Book;
+
+                if (fscanf(f, " %99[^\n] %99[^\n] %d %d %99[^\n]", new_book->title, new_book->author, &new_book->year, &new_book->price, new_book->type) == 5){
+                    library_size += 1;
+                    Book** old_library_ptr = library_ptr;
+                    library_ptr = new Book* [library_size];
+
+                    for (int i=0; i < library_size-1; i++){
+                        library_ptr[i] = old_library_ptr[i];
+                    }
+                    library_ptr[library_size-1] = new_book;
+                    delete[] old_library_ptr;
+                } else {
+                    delete new_book;
+                    break;
+                }
+                
+            }
+
+            fclose(f);
+            
+
+
+
+
         } else
         {
             printf("Ввод нераспознан\n");
