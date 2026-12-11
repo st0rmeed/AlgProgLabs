@@ -19,13 +19,13 @@ name2
 
 2. В коде практически полностью отсутствует проверки на некорректный ввод, потому что на мой взгляд они 
     очень сильно раздувают код и при этом не помогают отработать навыки (помимо написания if-else и принтов), например
-        - нельзя вывести картотеку из файла до тех пор, пока не будет создан файл
-        - ошибки при вводе несуществующих книг (в пунктах для редактирования и удаления)
+        - нельзя считать картотеку из файла до тех пор, пока не будет создан файл (в случае отсутствия ошибка открытия файла)
+        - ошибки при вводе несуществующих книг (в пунктах для редактирования и удаления книг)
         - некорректный ввод во многих полях способен сломать программу
 
 
-3. Поиск книг (для удаления и редактирования) происходит по связке автор+название, поэтому если есть дубликаты, то будет изменено
-    (удалено) только первое совпашее значение
+3. Поиск книг (для удаления и редактирования) происходит по связке автор+название, поэтому если есть дубликаты, то будет изменена
+    (удалена) только первая совпавшая книга
 
 
 4. Длины текстовых полей (автор, название, жанр) ограничены 100 символами
@@ -41,7 +41,9 @@ name2
 
 #include "book.h"
 #include <stdio.h>
-#include <cstring>
+#include <string.h>
+#include <stdlib.h>
+#include <stdbool.h>
 
 /*
     ╔═══════════════════════════════╗
@@ -91,7 +93,7 @@ name2
 
 
 Book* find_book(char *title, char *author, Book** library_ptr, int library_size){
-    Book* book;
+    Book* book = NULL;
     // проверяем каждую книгу
     for (int i = 0; i < library_size; i++)
     {
@@ -130,7 +132,7 @@ Book* find_book(char *title, char *author, Book** library_ptr, int library_size)
             j++;
         }
 
-        if (author_equal and title_equal)
+        if (author_equal && title_equal)
         {
             book = library_ptr[i];
             break;
@@ -151,7 +153,7 @@ enum SortField
     SORT_TYPE = 5
 };
 
-bool should_swap(Book *a, Book *b, SortField field)
+bool should_swap(Book *a, Book *b, enum SortField field)
 {
     switch (field)
     {
@@ -170,7 +172,7 @@ bool should_swap(Book *a, Book *b, SortField field)
     }
 }
 
-void sort_library(Book **library_ptr, int library_size, SortField field)
+void sort_library(Book **library_ptr, int library_size, enum SortField field)
 {
     for (int i = 0; i < library_size - 1; i++)
     {
@@ -204,12 +206,22 @@ void print_library(Book **library_ptr, int library_size)
 }
 
 
+bool is_book_in_library(Book **library_ptr, int library_size, char* author, char* title){
+    for (int i=0; i<library_size; i++){
+        if (strcmp(library_ptr[i]->author, author) == 0 && strcmp(library_ptr[i]->title, title) == 0){
+            return true;
+        }
+    }
+    return false;
+}
+
+
 // __________________________________________________________________________________________________________________________________________________________________________________________
 
 int main()
 {
     int library_size = 0;
-    Book **library_ptr = new Book *[0];
+    Book **library_ptr = NULL;
     char input = '\0';
 
     printf("Привет, ты попал в \"Картотеку\" - твою онлайн библиотеку\n\nВ ней ты можешь:\n1. Распечать содержимое всей своей библиотеки\n2. Ввести новую книгу с клавиатуры\n3. Удалить существующую\n4. Редактировать поля \"цена\" или \"категория\" у книг\n5. Записать текущее содержимое картотеки в файл\n6. Считать из файла содержимое в картотеку\n7. Вывести книги в отсортированном формате\n\nДля начала, давай добавим новую книгу (или книги), для этого выбери пункт \"2\" или \"6\". Для выхода из программы введи \"X\"\n\nЯ выбираю: ");
@@ -219,7 +231,7 @@ int main()
 
 
     // основной цикл
-    while (not(input == 'X' or input == 'x'))
+    while (!(input == 'X' || input == 'x'))
     {
 
 
@@ -231,32 +243,45 @@ int main()
         }
         else if (input == '2')
         {
-            library_size++;
-            Book **old_library_ptr = library_ptr;
-            library_ptr = new Book *[library_size];
-
-            for (int i = 0; i < library_size - 1; i++)
-            {
-                library_ptr[i] = old_library_ptr[i];
-            }
-
-            library_ptr[library_size - 1] = new Book;
+            char author[100], title[100];
 
             printf("Пожалуйста, введите следующие данные о книге: \n");
             printf("    автор: ");
-            scanf(" %99[^\n]", library_ptr[library_size - 1]->author);
+            scanf(" %99[^\n]", author);
             printf("    название: ");
-            scanf(" %99[^\n]", library_ptr[library_size - 1]->title);
-            printf("    год издания: ");
-            scanf("%d", &library_ptr[library_size - 1]->year);
-            printf("    цена: ");
-            scanf("%d", &library_ptr[library_size - 1]->price);
-            printf("    жанр: ");
-            scanf(" %99[^\n]", library_ptr[library_size - 1]->type);
+            scanf(" %99[^\n]", title);
 
-            printf("Книга успешно добавлена");
-            delete[] old_library_ptr;
+            if (is_book_in_library(library_ptr, library_size, author, title))
+            {
+                printf("Такая книга уже есть в картотеке\n");
+            }
+            else
+            {
+                library_size++;
+                Book **old_library_ptr = library_ptr;
+                library_ptr = malloc(library_size * sizeof(Book *));
+
+                for (int i = 0; i < library_size - 1; i++)
+                {
+                    library_ptr[i] = old_library_ptr[i];
+                }
+
+                library_ptr[library_size - 1] = malloc(sizeof(Book));
+                strcpy(library_ptr[library_size - 1]->author, author);
+                strcpy(library_ptr[library_size - 1]->title, title);
+
+                printf("    год издания: ");
+                scanf("%d", &library_ptr[library_size - 1]->year);
+                printf("    цена: ");
+                scanf("%d", &library_ptr[library_size - 1]->price);
+                printf("    жанр: ");
+                scanf(" %99[^\n]", library_ptr[library_size - 1]->type);
+
+                printf("Книга успешно добавлена");
+                free(old_library_ptr);
+            }
         }
+
 
 // __________________________________________________________________________________________________________________________________________________________________________________________
 
@@ -276,7 +301,7 @@ int main()
             // копируем значения, кроме удаляемой книги
             library_size--;
             Book **old_library_ptr = library_ptr;
-            library_ptr = new Book *[library_size];
+            library_ptr = malloc(library_size * sizeof(Book *));
 
             int i = 0, iteration = 0;
             while (iteration < library_size + 1)
@@ -290,8 +315,8 @@ int main()
             }
 
             printf("Книга успешно найдена и удалена");
-            delete[] old_library_ptr;
-            delete book_to_remove;
+            free(old_library_ptr);
+            free(book_to_remove);
         }
 
 // __________________________________________________________________________________________________________________________________________________________________________________________
@@ -371,29 +396,37 @@ int main()
 
             while (true)
             {
-                Book *new_book = new Book;
+                Book *new_book = malloc(sizeof(Book));
 
                 if (fscanf(f, " %99[^\n] %99[^\n] %d %d %99[^\n]", new_book->title, new_book->author, &new_book->year, &new_book->price, new_book->type) == 5)
                 {
+                    if (is_book_in_library(library_ptr, library_size, new_book->author, new_book->title))
+                    {
+                        free(new_book);
+                        printf("Считанная книга из файла уже есть в вашей картотеке\n");
+                        continue;
+                    }
+
                     library_size += 1;
                     Book **old_library_ptr = library_ptr;
-                    library_ptr = new Book *[library_size];
+                    library_ptr = malloc(library_size * sizeof(Book *));
 
                     for (int i = 0; i < library_size - 1; i++)
                     {
                         library_ptr[i] = old_library_ptr[i];
                     }
                     library_ptr[library_size - 1] = new_book;
-                    delete[] old_library_ptr;
+                    free(old_library_ptr);
                 }
                 else
                 {
-                    delete new_book;
+                    free(new_book);
                     break;
                 }
             }
 
             fclose(f);
+
 
 // __________________________________________________________________________________________________________________________________________________________________________________________
 
@@ -407,18 +440,18 @@ int main()
                 printf("1. Название\n2. Автор\n3. Год издания\n4. Цена\n5. Жанр\nВаш выбор: ");
                 scanf("%d", &choice);
 
-                    Book **temp_library = new Book *[library_size];
+                    Book **temp_library = malloc(library_size * sizeof(Book *));
                     for (int i = 0; i < library_size; i++)
                     {
                         temp_library[i] = library_ptr[i];
                     }
 
                     // сортировка только временного массива
-                    sort_library(temp_library, library_size, (SortField)choice);
+                    sort_library(temp_library, library_size, (enum SortField)choice);
                     printf("\nОтсортированный список книг:\n\n");
                     print_library(temp_library, library_size);
 
-                    delete[] temp_library;
+                    free(temp_library);
             }
         }
 
@@ -433,8 +466,8 @@ int main()
 
 
     for (int i = 0; i < library_size; i++) {
-        delete library_ptr[i];
+        free(library_ptr[i]);
     }   
-    delete[] library_ptr;
+    free(library_ptr);
 
 }

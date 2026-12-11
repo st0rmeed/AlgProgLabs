@@ -2,6 +2,7 @@
 #include "book.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 // 1
 double sum(double a, double b) { return a + b; }
@@ -115,7 +116,7 @@ int main()
 
     /* Пример:
         (пользователь) 1 + 4
-        (вывод) 5
+        (вывод) 5-
         (пользователь) 3 * ANS
         (вывод) 15
         (пользователь) 3++
@@ -130,7 +131,7 @@ int main()
 
     scanf(" %99[^\n]", text);
 
-    while (not(text[0] == 'x' and text[1] == '\0'))
+    while (!(text[0] == 'x' && text[1] == '\0'))
     {
         if (sscanf(text, "%99s %c %99s", temp_num1, &operation, temp_num2) != 3)
         {
@@ -267,8 +268,8 @@ int main()
 
     // Задание 4б. Создайте разными способами (статический, динамический)
     // экземпляры (объекты) типа Book
-    Book static_book = {};
-    Book *ptr_dynamic_book = new Book{};
+    Book static_book = {0};
+    Book *ptr_dynamic_book = malloc(sizeof(Book));
 
     // Задание 4в. Заполните поля созданных объектов.
     // Напоминание: в строках нужна "защита" от выхода за границы массива.
@@ -316,7 +317,7 @@ int main()
     print_struct(&static_book);
     print_struct(ptr_dynamic_book);
 
-    delete ptr_dynamic_book;
+    free(ptr_dynamic_book);
 
     return 0;
 }
